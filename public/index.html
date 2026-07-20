@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APITxT OTP Verification Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background-glob glob-1"></div>
+  <div class="background-glob glob-2"></div>
+
+  <div class="container">
+    <header class="header">
+      <div class="logo-area">
+        <div class="logo-icon">⚡</div>
+        <div>
+          <h1>APITxT OTP Verification Engine</h1>
+          <p class="subtitle">Secure Node.js Backend API & Gateway Tester</p>
+        </div>
+      </div>
+      <div id="statusBadge" class="status-badge checking">
+        <span class="dot"></span>
+        <span id="statusText">Checking Backend...</span>
+      </div>
+    </header>
+
+    <main class="grid-layout">
+      <!-- Step 1: Send OTP -->
+      <section class="card">
+        <div class="card-header">
+          <div class="step-num">1</div>
+          <h2>Request OTP</h2>
+        </div>
+        <form id="sendForm" class="form">
+          <div class="form-group">
+            <label for="mobileInput">Mobile Phone Number</label>
+            <div class="phone-input-wrapper">
+              <span class="country-code">+91</span>
+              <input type="tel" id="mobileInput" placeholder="9876543210" value="9876543210" required pattern="[0-9]{10}">
+            </div>
+            <small class="help-text">Enter 10-digit mobile number</small>
+          </div>
+
+          <div class="form-group">
+            <label for="channelSelect">Delivery Channel</label>
+            <select id="channelSelect" class="custom-select">
+              <option value="sms" selected>📱 SMS Gateway</option>
+              <option value="whatsapp">💬 WhatsApp API</option>
+              <option value="voice">📞 Voice Broadcast</option>
+            </select>
+          </div>
+
+          <button type="submit" id="sendBtn" class="btn btn-primary">
+            <span>Send OTP Code</span>
+            <span class="icon">➔</span>
+          </button>
+        </form>
+
+        <div id="resendBox" class="resend-box hidden">
+          <span>Didn't receive code?</span>
+          <button id="resendBtn" class="btn-link" disabled>Resend in <span id="cooldownTimer">60</span>s</button>
+        </div>
+      </section>
+
+      <!-- Step 2: Verify OTP -->
+      <section class="card">
+        <div class="card-header">
+          <div class="step-num">2</div>
+          <h2>Verify Code</h2>
+        </div>
+
+        <div id="otpNotice" class="alert alert-info">
+          Enter mobile number above and click <strong>Send OTP Code</strong> first.
+        </div>
+
+        <form id="verifyForm" class="form disabled-form">
+          <div class="form-group">
+            <label>6-Digit Security Code</label>
+            <div class="otp-inputs" id="otpBoxContainer">
+              <input type="text" maxlength="1" class="otp-box" data-index="0" inputmode="numeric" autocomplete="one-time-code">
+              <input type="text" maxlength="1" class="otp-box" data-index="1" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" data-index="2" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" data-index="3" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" data-index="4" inputmode="numeric">
+              <input type="text" maxlength="1" class="otp-box" data-index="5" inputmode="numeric">
+            </div>
+            <div class="timer-wrapper">
+              <span id="expiryLabel">Expires in: <strong id="expiryTimer">05:00</strong></span>
+            </div>
+          </div>
+
+          <button type="submit" id="verifyBtn" class="btn btn-success" disabled>
+            <span>Verify & Authenticate</span>
+            <span class="icon">✓</span>
+          </button>
+        </form>
+
+        <!-- Verification Success Banner -->
+        <div id="successBanner" class="success-banner hidden">
+          <div class="check-circle">✓</div>
+          <h3>Mobile Verified Successfully!</h3>
+          <p>Authentication JWT Token Issued.</p>
+          <div class="token-box">
+            <label>Issued JWT Bearer Token:</label>
+            <textarea id="jwtOutput" readonly rows="3"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Console Logs & API Output -->
+      <section class="card full-width">
+        <div class="card-header">
+          <div class="step-num">3</div>
+          <h2>Developer Debug Console</h2>
+          <button id="clearLogBtn" class="btn-sm">Clear Console</button>
+        </div>
+        <div class="console-body" id="consoleOutput">
+          <div class="log-line info">[System] Dashboard initialized. Server listening on /api/otp</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>APITxT Integration Service Node.js Backend &bull; Powered by Express &amp; APITxT API</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
