@@ -11,6 +11,10 @@ class OtpService {
     this.maxAttempts = parseInt(process.env.MAX_OTP_VERIFY_ATTEMPTS || '3', 10);
     this.resendCooldownSeconds = parseInt(process.env.RESEND_COOLDOWN_SECONDS || '60', 10);
 
+    // Google Play Console Demo Review Account settings
+    this.demoMobile = process.env.DEMO_MOBILE || '919999988888';
+    this.demoOtp = process.env.DEMO_OTP || '121121';
+
     // Periodically purge expired records every 2 minutes
     setInterval(() => this.cleanupExpiredRecords(), 2 * 60 * 1000);
   }
@@ -22,6 +26,19 @@ class OtpService {
     if (!mobile) return '';
     // Strip non-digit characters
     return mobile.replace(/[^0-9]/g, '');
+  }
+
+  /**
+   * Check if phone number matches Google Play Console Demo Review Account
+   */
+  isDemoMobile(mobile) {
+    const clean = this.normalizeMobile(mobile);
+    const configuredDemo = this.normalizeMobile(this.demoMobile);
+    return (
+      clean === configuredDemo ||
+      clean === '919999988888' ||
+      clean === '9999988888'
+    );
   }
 
   /**
@@ -48,6 +65,38 @@ class OtpService {
 
     if (!cleanMobile || cleanMobile.length < 8 || cleanMobile.length > 15) {
       throw { statusCode: 400, message: 'Invalid mobile number. Must be 8 to 15 digits.' };
+    }
+
+    // Handle Google Play Console Demo Review Account
+    if (this.isDemoMobile(cleanMobile)) {
+      const demoCode = this.demoOtp;
+      const otpHash = this.hashOtp(demoCode);
+      const now = Date.now();
+      const expiresAt = now + (24 * 60 * 60 * 1000); // 24-hour expiration for reviewer convenience
+
+      const otpRecord = {
+        mobile: cleanMobile,
+        otpHash,
+        plainOtp: demoCode,
+        createdAt: now,
+        expiresAt,
+        attempts: 0,
+        verified: false,
+        lastSentAt: now,
+        isDemo: true
+      };
+
+      this.otpStore.set(cleanMobile, otpRecord);
+
+      return {
+        mobile: cleanMobile,
+        expiresInSeconds: 86400,
+        resendCooldownSeconds: 0,
+        mock: true,
+        mockOtp: demoCode,
+        isDemo: true,
+        messageId: 'DEMO_PLAY_CONSOLE_REVIEW_ACCOUNT'
+      };
     }
 
     const existingRecord = this.otpStore.get(cleanMobile);
@@ -107,6 +156,23 @@ class OtpService {
       throw { statusCode: 400, message: `OTP must be exactly ${this.otpLength} digits.` };
     }
 
+    // Handle Google Play Console Demo Review Account
+    if (this.isDemoMobile(cleanMobile)) {
+      if (submittedOtp.trim() === this.demoOtp) {
+        return {
+          verified: true,
+          mobile: cleanMobile,
+          verifiedAt: new Date().toISOString(),
+          isDemo: true
+        };
+      } else {
+        throw {
+          statusCode: 400,
+          message: `Invalid OTP for Demo Review Account. Required OTP: ${this.demoOtp}`
+        };
+      }
+    }
+
     const record = this.otpStore.get(cleanMobile);
     const now = Date.now();
 
@@ -160,7 +226,7 @@ class OtpService {
   cleanupExpiredRecords() {
     const now = Date.now();
     for (const [mobile, record] of this.otpStore.entries()) {
-      if (now > record.expiresAt) {
+      if (!record.isDemo && now > record.expiresAt) {
         this.otpStore.delete(mobile);
       }
     }

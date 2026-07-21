@@ -1,3 +1,4 @@
+process.env.APITXT_MOCK_MODE = 'true';
 const http = require('http');
 const server = require('./server');
 
@@ -82,14 +83,50 @@ async function runTests() {
     console.log('✅ Test 4 Passed (JWT token issued)\n');
 
     // 5. Re-use OTP Protection Test
-    console.log('[Test 5] POST /api/otp/verify (Re-using already verified OTP)');
+    console.log('[Test 5] POST /api/otp/verify (Re-using already verified OTP for standard account)');
     const reuseRes = await makeRequest('/api/otp/verify', 'POST', {
       mobile: '919876543210',
       otp: mockOtpCode
     });
     console.log(`Status: ${reuseRes.status}, Response:`, reuseRes.data);
     if (reuseRes.status !== 404) throw new Error('Re-use protection test failed');
-    console.log('✅ Test 5 Passed (OTP single-use protection verified)\n');
+    console.log('✅ Test 5 Passed (Standard OTP single-use protection verified)\n');
+
+    // 6. Google Play Console Demo Account - Request OTP (+91 9999988888)
+    console.log('[Test 6] POST /api/otp/send (Google Play Review Account: +91 9999988888)');
+    const demoSendRes = await makeRequest('/api/otp/send', 'POST', {
+      mobile: '919999988888',
+      channel: 'sms'
+    });
+    console.log(`Status: ${demoSendRes.status}, Response:`, demoSendRes.data);
+    if (demoSendRes.status !== 200 || demoSendRes.data.data.mockOtp !== '121121') {
+      throw new Error('Google Play Demo Account OTP request failed or did not return 121121');
+    }
+    console.log('✅ Test 6 Passed (Demo OTP code 121121 returned)\n');
+
+    // 7. Google Play Console Demo Account - Verify OTP (+91 9999988888 with 121121)
+    console.log('[Test 7] POST /api/otp/verify (Google Play Review Account: +91 9999988888 with OTP 121121)');
+    const demoVerifyRes = await makeRequest('/api/otp/verify', 'POST', {
+      mobile: '919999988888',
+      otp: '121121'
+    });
+    console.log(`Status: ${demoVerifyRes.status}, Response:`, demoVerifyRes.data);
+    if (demoVerifyRes.status !== 200 || !demoVerifyRes.data.success || !demoVerifyRes.data.data.token) {
+      throw new Error('Google Play Demo Account OTP verification failed');
+    }
+    console.log('✅ Test 7 Passed (JWT token issued for Demo Review Account)\n');
+
+    // 8. Google Play Console Demo Account - Repeated verification without re-requesting
+    console.log('[Test 8] POST /api/otp/verify (Repeat verification for Demo Review Account)');
+    const demoRepeatRes = await makeRequest('/api/otp/verify', 'POST', {
+      mobile: '919999988888',
+      otp: '121121'
+    });
+    console.log(`Status: ${demoRepeatRes.status}, Response:`, demoRepeatRes.data);
+    if (demoRepeatRes.status !== 200 || !demoRepeatRes.data.success) {
+      throw new Error('Google Play Demo Account repeated verification failed');
+    }
+    console.log('✅ Test 8 Passed (Demo account allows repeated verification for reviewers)\n');
 
     console.log('🎉 ALL INTEGRATION TESTS PASSED CLEANLY! 🎉');
     process.exit(0);

@@ -20,6 +20,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const consoleOutput = document.getElementById('consoleOutput');
   const clearLogBtn = document.getElementById('clearLogBtn');
+  const useDemoAccountBtn = document.getElementById('useDemoAccountBtn');
+
+  if (useDemoAccountBtn) {
+    useDemoAccountBtn.addEventListener('click', () => {
+      mobileInput.value = '9999988888';
+      log('Google Play Review Account selected (+91 9999988888 / OTP: 121121)', 'highlight');
+    });
+  }
 
   let activeMobile = '';
   let resendInterval = null;

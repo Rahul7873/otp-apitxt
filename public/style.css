@@ -249,7 +249,30 @@ body {
   font-size: 1rem;
   font-family: var(--font-sans);
   width: 100%;
-  outline: none;
+}
+
+.demo-account-hint {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.btn-demo-badge {
+  background: rgba(99, 102, 241, 0.15);
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  color: var(--accent);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-demo-badge:hover {
+  background: rgba(99, 102, 241, 0.3);
+  transform: translateY(-1px);
 }
 
 .custom-select {
